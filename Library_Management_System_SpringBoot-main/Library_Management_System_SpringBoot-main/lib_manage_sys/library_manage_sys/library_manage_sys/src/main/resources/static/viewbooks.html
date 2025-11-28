@@ -1,0 +1,91 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Books</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2e3b4e;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #2e3b4e;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Available Books</h1>
+  <table id="booksTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Book Name</th>
+        <th>Author</th>
+        <th>Description</th>
+        <th>Available Copies</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- rows will load here -->
+    </tbody>
+  </table>
+
+  <script>
+    // ✅ Load all books
+    async function loadBooks() {
+      try {
+        const response = await fetch("http://localhost:8080/book/all"); // adjust endpoint if needed
+        if (!response.ok) throw new Error("Failed to load books");
+
+        const books = await response.json();
+        const tbody = document.querySelector("#booksTable tbody");
+        tbody.innerHTML = "";
+
+        books.forEach(book => {
+          const row = `
+            <tr>
+              <td>${book.id}</td>
+              <td>${book.name}</td>
+              <td>${book.author}</td>
+              <td>${book.description}</td>
+              <td>${book.available_books}</td>
+            </tr>
+          `;
+          tbody.insertAdjacentHTML("beforeend", row);
+        });
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    }
+
+    // Load books on page load
+    loadBooks();
+  </script>
+
+</body>
+</html>

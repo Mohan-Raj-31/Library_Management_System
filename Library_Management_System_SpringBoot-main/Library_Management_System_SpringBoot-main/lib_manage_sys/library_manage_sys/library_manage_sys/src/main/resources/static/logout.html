@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logout</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f2f2f2;
+    }
+    .logout-box {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .logout-box h2 {
+      margin-bottom: 1rem;
+    }
+    .buttons button {
+      padding: 0.5rem 1rem;
+      margin: 0 0.5rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .buttons .yes {
+      background-color: #d9534f;
+      color: #fff;
+    }
+    .buttons .no {
+      background-color: #5bc0de;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+<div class="logout-box">
+  <h2>Are you sure you want to logout?</h2>
+  <div class="buttons">
+    <!-- Form-based logout -->
+    <form action="http://localhost:8080/logout" method="post" style="display:inline;">
+      <button type="submit" class="yes">Yes, Logout</button>
+    </form>
+    <button class="no" onclick="window.history.back()">No, Stay Logged In</button>
+  </div>
+</div>
+</body>
+</html>

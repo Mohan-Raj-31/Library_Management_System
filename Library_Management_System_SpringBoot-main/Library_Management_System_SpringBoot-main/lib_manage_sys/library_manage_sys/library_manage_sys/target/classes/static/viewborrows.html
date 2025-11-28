@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Borrow Records</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #2e3b4e;
+    }
+    .search-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .search-container input {
+      width: 50%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #2e3b4e;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+
+<h1>All Borrow Records</h1>
+
+<div class="search-container">
+  <input type="text" id="searchInput" placeholder="Search by Username or Book Name..." onkeyup="filterTable()">
+</div>
+
+<table id="borrowTable">
+  <thead>
+  <tr>
+    <th>Borrow ID</th>
+    <th>Book ID</th>
+    <th>Book Name</th>
+    <th>User ID</th>
+    <th>UserName</th>
+    <th>Borrow Date</th>
+    <th>Return Date</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- rows will load here -->
+  </tbody>
+</table>
+
+<script>
+  let allRecords = [];
+
+  async function loadBorrowRecords() {
+    try {
+      const response = await fetch("http://localhost:8080/librarian/all-borrow-books");
+      if (!response.ok) throw new Error("Failed to load borrow records");
+
+      allRecords = await response.json();
+      renderTable(allRecords);
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  }
+
+  function renderTable(records) {
+    const tbody = document.querySelector("#borrowTable tbody");
+    tbody.innerHTML = "";
+    records.forEach(record => {
+      const row = `
+        <tr>
+          <td>${record.b_id}</td>
+          <td>${record.book_id}</td>
+          <td>${record.book}</td>
+          <td>${record.user_id}</td>
+          <td>${record.username}</td>
+          <td>${record.borrow_date || "-"}</td>
+          <td>${record.return_date || "-"}</td>
+        </tr>
+      `;
+      tbody.insertAdjacentHTML("beforeend", row);
+    });
+  }
+
+  function filterTable() {
+    const value = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = allRecords.filter(r =>
+      (r.username && r.username.toLowerCase().includes(value)) ||
+      (r.book && r.book.toLowerCase().includes(value))
+    );
+    renderTable(filtered);
+  }
+
+  // Load borrow records on page start
+  loadBorrowRecords();
+</script>
+
+</body>
+</html>

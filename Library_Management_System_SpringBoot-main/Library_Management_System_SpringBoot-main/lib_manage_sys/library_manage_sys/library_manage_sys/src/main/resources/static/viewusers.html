@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      color: #2e3b4e;
+    }
+
+    .search-bar {
+      width: 300px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .user-card {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .user-info {
+      max-width: 70%;
+    }
+
+    .user-info h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .user-info p {
+      margin: 5px 0;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .user-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-update {
+      background: #007bff;
+    }
+
+    .btn-update:hover {
+      background: #0056b3;
+    }
+
+    .btn-delete {
+      background: #dc3545;
+    }
+
+    .btn-delete:hover {
+      background: #a71d2a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Manage Users</h1>
+    <input type="text" id="search" class="search-bar" placeholder="Search users...">
+  </div>
+
+  <div class="user-list" id="userList">
+    <!-- Users will be rendered here -->
+  </div>
+
+  <script>
+  let users = [];
+
+  // Fetch users from backend
+  async function loadUsers() {
+    try {
+      const response = await fetch("http://localhost:8080/librarian/all-user");
+      if (!response.ok) throw new Error("Failed to fetch users");
+
+      users = await response.json();
+      renderUsers();
+    } catch (err) {
+      alert("Error fetching users: " + err);
+    }
+  }
+
+  const userList = document.getElementById("userList");
+  const search = document.getElementById("search");
+
+  // Render users
+  function renderUsers(filter = "") {
+    userList.innerHTML = "";
+    const filteredUsers = users.filter(u => 
+      u.name.toLowerCase().includes(filter.toLowerCase()) ||
+      u.username.toLowerCase().includes(filter.toLowerCase()) ||
+      u.email.toLowerCase().includes(filter.toLowerCase())
+    );
+
+    filteredUsers.forEach(user => {
+      const card = document.createElement("div");
+      card.className = "user-card";
+      card.innerHTML = `
+        <div class="user-info">
+          <h3>${user.name}</h3>
+          <p><strong>Username:</strong> ${user.username}</p>
+          <p><strong>Email:</strong> ${user.email}</p>
+          <p><strong>Contact:</strong> ${user.contactno}</p>
+          <p><strong>DOB:</strong> ${user.dob}</p>
+        </div>
+        <div class="user-actions">
+          <button class="btn btn-update" onclick="updateUser(${user.reg_id})">Update</button>
+          <button class="btn btn-delete" onclick="deleteUser(${user.reg_id})">Delete</button>
+        </div>
+      `;
+      userList.appendChild(card);
+    });
+  }
+
+  // Search filter
+  search.addEventListener("input", e => renderUsers(e.target.value));
+
+  // Update user
+  function updateUser(id) {
+    window.location.href = `updateprofile(lib).html?id=${id}`;
+  }
+
+  // Delete user
+  async function deleteUser(id) {
+    if(confirm("Are you sure you want to delete this user?")) {
+      try {
+        const response = await fetch(`http://localhost:8080/librarian/delete-user/${id}`, {
+          method: "DELETE"
+        });
+        if (response.ok) {
+          alert("User deleted successfully!");
+          loadUsers(); // reload users
+        } else {
+          alert("Failed to delete user.");
+        }
+      } catch (err) {
+        alert("Error: " + err);
+      }
+    }
+  }
+
+  // Load users from DB on page load
+  loadUsers();
+  </script>
+
+</body>
+</html>

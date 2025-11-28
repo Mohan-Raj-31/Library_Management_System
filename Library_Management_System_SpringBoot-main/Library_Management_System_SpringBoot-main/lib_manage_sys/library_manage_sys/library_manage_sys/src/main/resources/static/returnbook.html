@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return Books</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+    }
+    .book-card {
+      background: white;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .book-card h3 {
+      margin: 0;
+      color: #333;
+    }
+    .book-card p {
+      margin: 5px 0;
+      color: #555;
+    }
+    .book-card button {
+      margin-top: 10px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .book-card button:hover {
+      background: #a71d2a;
+    }
+  </style>
+</head>
+<body>
+  <h1>Return Books</h1>
+  <div id="bookList"></div>
+
+  <script>
+    async function loadBorrowedBooks() {
+      try {
+        const response = await fetch("http://localhost:8080/user/borrowed-books");
+        const borrowedBooks = await response.json();
+        displayBooks(borrowedBooks);
+      } catch (error) {
+        console.error("Error loading borrowed books:", error);
+      }
+    }
+
+    function displayBooks(borrowedBooks) {
+      const list = document.getElementById("bookList");
+      list.innerHTML = "";
+
+      if (borrowedBooks.length === 0) {
+        list.innerHTML = "<p>No borrowed books.</p>";
+        return;
+      }
+
+      borrowedBooks.forEach(borrow => {
+        const card = document.createElement("div");
+        card.className = "book-card";
+        card.innerHTML = `
+          <h3>${borrow.bookname}</h3>
+          <p><strong>Author:</strong> ${borrow.author}</p>
+          <p><strong>Description:</strong> ${borrow.description}</p>
+          <p><strong>Borrow Date:</strong> ${borrow.borrowdate}</p>
+          <button onclick="returnBook(${borrow.book_id}, '${borrow.borrowdate}', this)">Return</button>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    async function returnBook(bookId, borrowDate, button) {
+      const confirmReturn = confirm("Do you want to return this book?");
+      if (!confirmReturn) return;
+
+      try {
+        const response = await fetch(`http://localhost:8080/user/return-book?book_id=${bookId}&borrow_date=${borrowDate}`, {
+          method: "PUT"
+        });
+
+        if (response.ok) {
+          alert("Book returned successfully!");
+          // Remove the book card from the DOM
+          button.closest(".book-card").remove();
+        } else {
+          alert("Failed to return book.");
+        }
+      } catch (error) {
+        console.error("Error returning book:", error);
+      }
+    }
+
+    loadBorrowedBooks();
+  </script>
+</body>
+</html>

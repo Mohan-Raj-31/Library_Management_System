@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard - LMS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #f4f6f9;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background-color: #2e3b4e;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 30px;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      margin: 10px 0;
+      padding: 10px;
+      display: block;
+      border-radius: 5px;
+      transition: background 0.2s ease-in-out;
+    }
+
+    .sidebar a:hover {
+      background-color: #3f5065;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .header {
+      background: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 24px;
+    }
+
+    .user-info {
+      font-size: 16px;
+      color: #333;
+    }
+
+    /* Cards */
+    .dashboard-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      font-size: 18px;
+      color: #555;
+    }
+
+    .card p {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>User Dashboard</h2>
+    <a href="viewbooks.html">View Books</a>
+    <a href="borrowbook.html">Get Book</a>
+    <a href="returnbook.html">Return Book</a>
+    <a href="updateprofile.html">Update Profile</a>
+    <a href="logout.html">Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Header -->
+    <div class="header">
+      <h1>Dashboard</h1>
+      <div class="user-info">Welcome, User</div>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="dashboard-cards">
+      <div class="card">
+        <h3>Total Books Available</h3>
+        <p id="booksAvailable">0</p>
+      </div>
+      <div class="card">
+        <h3>Your Borrowed Books</h3>
+        <p id="booksBorrowed">0</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+   
+
+    async function fetchBookCount() {
+  
+      document.getElementById("booksAvailable").innerHTML= await fetch("http://localhost:8080/book/count-book")
+        .then((response) => response.json())
+        .catch((error)=> console.log(error));
+  }
+  fetchBookCount();
+  async function fetchBorrowCount() {
+  
+      document.getElementById("booksBorrowed").innerHTML= await fetch("http://localhost:8080/user/borrow-count")
+        .then((response) => response.json())
+        .catch((error)=> console.log(error));
+  }
+  fetchBorrowCount();
+
+  </script>
+
+</body>
+</html>

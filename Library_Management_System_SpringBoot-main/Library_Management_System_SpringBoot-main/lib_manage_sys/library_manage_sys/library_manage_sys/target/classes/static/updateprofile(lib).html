@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Profile</title>
+    <style>
+        body {
+          font-family: Arial, sans-serif;
+          background: #f4f6f9;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+        }
+        .update-box {
+          background: white;
+          padding: 30px;
+          border-radius: 10px;
+          box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+          width: 400px;
+        }
+        .update-box h2 {
+          text-align: center;
+          margin-bottom: 20px;
+        }
+        label {
+          font-weight: bold;
+          display: block;
+          margin-top: 10px;
+        }
+        input {
+          width: 100%;
+          padding: 8px;
+          margin-top: 5px;
+          border: 1px solid #ccc;
+          border-radius: 5px;
+        }
+        button {
+          margin-top: 15px;
+          width: 100%;
+          padding: 10px;
+          border: none;
+          background: #2e3b4e;
+          color: white;
+          border-radius: 5px;
+          cursor: pointer;
+        }
+        button:hover {
+          background: #3f5065;
+        }
+    </style>
+</head>
+<body>
+<div class="update-box">
+    <h2>Update Profile</h2>
+    <form id="updateForm">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter new password" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="contactno">Contact No</label>
+        <input type="text" id="contactno" name="contactno" required>
+
+        <label for="dob">Date of Birth</label>
+        <input type="date" id="dob" name="dob" required>
+
+        <button type="submit">Update</button>
+    </form>
+</div>
+<script>
+    // get user id from URL (?id=)
+    const urlParams = new URLSearchParams(window.location.search);
+    const userId = urlParams.get("id");
+
+    // fetch user by id and pre-fill form
+    async function loadUserData() {
+      try {
+        const response = await fetch(`http://localhost:8080/librarian/profile/${userId}`);
+        if (!response.ok) throw new Error("Failed to fetch user data");
+
+        const user = await response.json();
+
+        // prefill form
+        document.getElementById("name").value = user.name || "";
+        document.getElementById("username").value = user.username || "";
+        document.getElementById("email").value = user.email || "";
+        document.getElementById("contactno").value = user.contactno || "";
+        if (user.dob) {
+          document.getElementById("dob").value = user.dob.substring(0, 10);
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Could not load user details.");
+      }
+    }
+
+    // handle update submit
+    document.getElementById("updateForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const formData = new FormData(this);
+      const params = new URLSearchParams();
+      for (const pair of formData.entries()) {
+        params.append(pair[0], pair[1]);
+      }
+
+      try {
+        const response = await fetch(`http://localhost:8080/librarian/update-user/${userId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: params.toString()
+        });
+
+        if (response.ok) {
+          const message = await response.text();
+          alert(message);
+        } else {
+          alert("Failed to update user.");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Error connecting to server.");
+      }
+    });
+
+    // load user on page start
+    loadUserData();
+</script>
+
+</body>
+</html>
